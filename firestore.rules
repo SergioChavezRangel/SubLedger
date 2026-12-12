@@ -1,0 +1,124 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function allowedSubscriptionKeys() {
+      return [
+        'userId',
+        'name',
+        'appName',
+        'websiteUrl',
+        'dateType',
+        'targetDateEpochMillis',
+        'billingCycle',
+        'price',
+        'currency',
+        'category',
+        'reminderEnabled',
+        'reminderDaysBefore',
+        'notes',
+        'status',
+        'createdAt',
+        'updatedAt'
+      ];
+    }
+
+    function isValidSubscription(data, expectedUserId) {
+      return data.keys().hasAll(allowedSubscriptionKeys()) &&
+        data.keys().hasOnly(allowedSubscriptionKeys()) &&
+        data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.userId == expectedUserId &&
+        data.userId == request.auth.uid &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        data.appName is string && data.appName.size() <= 80 &&
+        data.websiteUrl is string && data.websiteUrl.size() <= 300 &&
+        data.dateType is string && data.dateType in ['RENEWAL', 'EXPIRATION'] &&
+        data.targetDateEpochMillis is int &&
+        data.targetDateEpochMillis >= 0 &&
+        data.targetDateEpochMillis <= 4102444800000 &&
+        data.billingCycle is string &&
+        data.billingCycle in ['WEEKLY', 'MONTHLY', 'QUARTERLY', 'YEARLY', 'ONE_TIME'] &&
+        data.price is number &&
+        data.price >= 0 &&
+        data.price <= 1000000 &&
+        data.currency is string &&
+        data.currency in ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'MXN', 'JPY', 'INR', 'BRL'] &&
+        data.category is string &&
+        data.category in ['STREAMING', 'SOFTWARE', 'CLOUD', 'FITNESS', 'GAMING', 'NEWS', 'UTILITIES', 'OTHER'] &&
+        data.reminderEnabled is bool &&
+        data.reminderDaysBefore is int &&
+        data.reminderDaysBefore >= 0 &&
+        data.reminderDaysBefore <= 90 &&
+        data.notes is string && data.notes.size() <= 500 &&
+        data.status is string && data.status in ['ACTIVE', 'PAUSED', 'CANCELLED'] &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/subscriptions/{subscriptionId} {
+      // User-scoped subcollection: ownership isolated by {userId} path wildcard
+      allow list: if isSignedIn() && request.auth.uid == userId;
+      allow get: if isSignedIn() && isValidId(subscriptionId) && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+        isValidId(subscriptionId) &&
+        request.auth.uid == userId &&
+        isValidSubscription(incoming(), userId);
+
+      allow update: if isSignedIn() &&
+        isValidId(subscriptionId) &&
+        request.auth.uid == userId &&
+        isValidSubscription(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        (
+          // Action: Toggle reminder settings
+          incoming().diff(existing()).affectedKeys().hasOnly(['reminderEnabled', 'reminderDaysBefore', 'updatedAt']) ||
+          // Action: Advance renewal date
+          incoming().diff(existing()).affectedKeys().hasOnly(['targetDateEpochMillis', 'updatedAt']) ||
+          // Action: Change subscription status
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) ||
+          // Action: Edit subscription details
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name',
+            'appName',
+            'websiteUrl',
+            'dateType',
+            'targetDateEpochMillis',
+            'billingCycle',
+            'price',
+            'currency',
+            'category',
+            'reminderEnabled',
+            'reminderDaysBefore',
+            'notes',
+            'status',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if isSignedIn() && isValidId(subscriptionId) && request.auth.uid == userId;
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "SubLedger",
+  "description": "Track recurring subscriptions, renewal and expiration dates, reminders, and quick links to websites and apps.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

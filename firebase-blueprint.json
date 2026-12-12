@@ -1,0 +1,106 @@
+{
+  "entities": {
+    "Subscription": {
+      "title": "Subscription",
+      "description": "A user-tracked recurring or expiring subscription with renewal/expiration date, reminder preferences, website URL, and app name.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the subscription owner."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the subscription or plan (1-80 chars)."
+        },
+        "appName": {
+          "type": "string",
+          "description": "Associated mobile or desktop app name (0-80 chars)."
+        },
+        "websiteUrl": {
+          "type": "string",
+          "description": "Management or billing website URL (0-300 chars)."
+        },
+        "dateType": {
+          "type": "string",
+          "enum": ["RENEWAL", "EXPIRATION"],
+          "description": "Whether the target date is an auto-renewal date or a hard expiration date."
+        },
+        "targetDateEpochMillis": {
+          "type": "integer",
+          "description": "UTC start-of-day epoch milliseconds for the renewal or expiration date."
+        },
+        "billingCycle": {
+          "type": "string",
+          "enum": ["WEEKLY", "MONTHLY", "QUARTERLY", "YEARLY", "ONE_TIME"],
+          "description": "Recurrence interval of the subscription."
+        },
+        "price": {
+          "type": "number",
+          "description": "Subscription cost per billing cycle (0 to 1,000,000)."
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["USD", "EUR", "GBP", "CAD", "AUD", "MXN", "JPY", "INR", "BRL"],
+          "description": "ISO currency code."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["STREAMING", "SOFTWARE", "CLOUD", "FITNESS", "GAMING", "NEWS", "UTILITIES", "OTHER"],
+          "description": "Category used for grouping and visual accents."
+        },
+        "reminderEnabled": {
+          "type": "boolean",
+          "description": "Whether local reminder notifications are enabled for this subscription."
+        },
+        "reminderDaysBefore": {
+          "type": "integer",
+          "description": "Number of days before the renewal/expiration date to send a reminder (0-90)."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional personal notes about the plan or account (0-500 chars)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ACTIVE", "PAUSED", "CANCELLED"],
+          "description": "Current lifecycle status of the subscription."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp() at creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp() on every mutation."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "appName",
+        "websiteUrl",
+        "dateType",
+        "targetDateEpochMillis",
+        "billingCycle",
+        "price",
+        "currency",
+        "category",
+        "reminderEnabled",
+        "reminderDaysBefore",
+        "notes",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/subscriptions/{subscriptionId}": {
+      "schema": { "$ref": "#/entities/Subscription" },
+      "description": "Private per-user collection storing all subscriptions owned by userId."
+    }
+  }
+}

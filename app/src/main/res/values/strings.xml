@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name">SubLedger</string>
+    <string name="tagline">Every renewal, expiration, link, and reminder in one calm ledger.</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="sign_out">Sign out</string>
+    <string name="nav_vault">Vault</string>
+    <string name="nav_reminders">Reminders</string>
+    <string name="nav_account">Account</string>
+    <string name="add_subscription">Add subscription</string>
+    <string name="edit_subscription">Edit subscription</string>
+    <string name="save_subscription">Save subscription</string>
+    <string name="delete_subscription">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="confirm">Confirm</string>
+    <string name="search_subscriptions_hint">Search name, app, or website…</string>
+    <string name="empty_vault_title">Your subscription vault is empty</string>
+    <string name="empty_vault_subtitle">Add your first service to track renewal or expiration dates, links, app names, and timely reminders.</string>
+    <string name="empty_reminders_title">No upcoming reminders</string>
+    <string name="empty_reminders_subtitle">Enable reminders on any active subscription to get notified before renewal or expiration.</string>
+    <string name="notification_channel_name">Subscription Reminders</string>
+    <string name="notification_channel_desc">Alerts before your subscriptions renew or expire.</string>
+    <string name="enable_notifications">Enable notifications</string>
+    <string name="notifications_banner_title">Turn on reminder alerts</string>
+    <string name="notifications_banner_body">Allow notifications so SubLedger can remind you before renewals or expirations.</string>
+    <string name="open_website">Open website</string>
+    <string name="add_to_calendar">Add to calendar</string>
+    <string name="mark_renewed">Mark renewed</string>
+    <string name="send_test_reminder">Test reminder</string>
+</resources>
